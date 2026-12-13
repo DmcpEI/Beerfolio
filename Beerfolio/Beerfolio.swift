@@ -49,6 +49,12 @@ struct Home: View {
                 }
                 .navigationDestination(for: UUID.self) { Profile(id: $0) }
             }.tabItem { Label("Add beer", systemImage: "plus.circle") }.tag(1)
+            NavigationStack {
+                Atlas().navigationDestination(for: UUID.self) { Profile(id: $0) }
+            }.tabItem { Label("Map", systemImage: "map") }.tag(2)
+            NavigationStack {
+                Statistics().navigationDestination(for: UUID.self) { Profile(id: $0) }
+            }.tabItem { Label("Statistics", systemImage: "chart.bar") }.tag(3)
         }
     }
 }

@@ -13,6 +13,7 @@
 		0000000000000000000000C9 /* Capture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000065 /* Capture.swift */; };
 		0000000000000000000000CA /* Catalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000066 /* Catalog.swift */; };
 		0000000000000000000000CB /* Editor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000067 /* Editor.swift */; };
+		0000000000000000000000CC /* Explore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000068 /* Explore.swift */; };
 		0000000000000000000000CD /* Geography.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000069 /* Geography.swift */; };
 		0000000000000000000000CE /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000006A /* Models.swift */; };
 		0000000000000000000000CF /* Profile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000006B /* Profile.swift */; };
@@ -29,6 +30,7 @@
 		000000000000000000000065 /* Capture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Capture.swift; sourceTree = "<group>"; };
 		000000000000000000000066 /* Catalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Catalog.swift; sourceTree = "<group>"; };
 		000000000000000000000067 /* Editor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Editor.swift; sourceTree = "<group>"; };
+		000000000000000000000068 /* Explore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Explore.swift; sourceTree = "<group>"; };
 		000000000000000000000069 /* Geography.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Geography.swift; sourceTree = "<group>"; };
 		00000000000000000000006A /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		00000000000000000000006B /* Profile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Profile.swift; sourceTree = "<group>"; };
@@ -65,6 +67,7 @@
 				BEEF00000000000000000002 /* BeerReference.swift */,
 				BEEF00000000000000000004 /* BeerIndex */,
 				000000000000000000000067 /* Editor.swift */,
+				000000000000000000000068 /* Explore.swift */,
 				000000000000000000000069 /* Geography.swift */,
 				00000000000000000000006A /* Models.swift */,
 				00000000000000000000006B /* Profile.swift */,
@@ -157,6 +160,7 @@
 				0000000000000000000000CA /* Catalog.swift in Sources */,
 				BEEF00000000000000000001 /* BeerReference.swift in Sources */,
 				0000000000000000000000CB /* Editor.swift in Sources */,
+				0000000000000000000000CC /* Explore.swift in Sources */,
 				0000000000000000000000CD /* Geography.swift in Sources */,
 				0000000000000000000000CE /* Models.swift in Sources */,
 				0000000000000000000000CF /* Profile.swift in Sources */,
