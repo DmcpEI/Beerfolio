@@ -19,6 +19,7 @@
 		0000000000000000000000CF /* Profile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000006B /* Profile.swift */; };
 		0000000000000000000000D0 /* Search.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000006C /* Search.swift */; };
 		0000000000000000000000D1 /* Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000006D /* Store.swift */; };
+		0000000000000000000000D2 /* Transfer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000006E /* Transfer.swift */; };
 		0000000000000000000000D3 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000006F /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
@@ -36,6 +37,7 @@
 		00000000000000000000006B /* Profile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Profile.swift; sourceTree = "<group>"; };
 		00000000000000000000006C /* Search.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Search.swift; sourceTree = "<group>"; };
 		00000000000000000000006D /* Store.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Store.swift; sourceTree = "<group>"; };
+		00000000000000000000006E /* Transfer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Transfer.swift; sourceTree = "<group>"; };
 		00000000000000000000006F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -73,6 +75,7 @@
 				00000000000000000000006B /* Profile.swift */,
 				00000000000000000000006C /* Search.swift */,
 				00000000000000000000006D /* Store.swift */,
+				00000000000000000000006E /* Transfer.swift */,
 				00000000000000000000006F /* Assets.xcassets */,
 			);
 			path = Beerfolio;
@@ -166,6 +169,7 @@
 				0000000000000000000000CF /* Profile.swift in Sources */,
 				0000000000000000000000D0 /* Search.swift in Sources */,
 				0000000000000000000000D1 /* Store.swift in Sources */,
+				0000000000000000000000D2 /* Transfer.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

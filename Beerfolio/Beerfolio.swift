@@ -142,6 +142,7 @@ struct CollectionView: View {
     @State private var term = ""
     @State private var order = Order.recent
     @State private var filter = Filter()
+    @State private var tools = false
     @State private var filtering = false
     var add: () -> Void
     var results: [Beer] {
@@ -162,9 +163,10 @@ struct CollectionView: View {
                 ContentUnavailableView {
                     Label("Your first beer", systemImage: "mug")
                 } description: {
-                    Text("Scan the label or look up a beer.")
+                    Text("Scan the label, look up a beer or bring in your ratings from Notes.")
                 } actions: {
                     Button("Add beer", action: add).buttonStyle(.borderedProminent)
+                    Button("Import or restore") { tools = true }
                 }
             } else {
                 HStack {
@@ -208,6 +210,8 @@ struct CollectionView: View {
         }
         .navigationTitle("Beerfolio")
         .searchable(text: $term, prompt: "Search your library")
+        .toolbar { Button { tools = true } label: { Label("Import and backup", systemImage: "ellipsis.circle") } }
+        .sheet(isPresented: $tools) { DataTools() }
         .sheet(isPresented: $filtering) { filters }
     }
     private var filters: some View {
