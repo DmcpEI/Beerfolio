@@ -33,6 +33,18 @@ Use native iPhone typography, white space, near-black text and one amber accent.
 5. **Migrate Notes.** Paste entries, parse decimal points and commas, preview proposed matches, flag ambiguous names or scores and review duplicates. Preserve original text and scores. Confirm totals before and after import. Add CSV export and verify a full backup restores photos and history.
 6. **Test on iPhone.** Check actual labels, small screens and landscape, large text, light and dark modes, screen reader controls, photo replacement, offline saving, camera denial and backup restoration. Choose a long-term installation method and evaluate optional private iCloud sync.
 
+### Next milestone · On-device AI for missing beer details
+
+**Planned only.** The current app reads labels with Apple Vision and matches records with rules. The next version will offer an optional **Suggest missing details** action in the beer editor.
+
+1. **Run the model on the iPhone.** Benchmark a compact, quantized model on the iPhone 13 Pro Max. Check model licensing, download size, peak memory, battery use and time to first suggestion. Make model installation optional and keep the existing scanner, lookup and manual entry available if it is absent or too slow. Never fall back to a hosted AI service.
+2. **Start with local evidence.** Use recognized label text, matching archive records and cached product information. Keep inference offline. Do not send photos, label text, notes, ratings, location or library history to a server.
+3. **Offer separate online research.** Only when requested, search for official brewery product pages using the beer and brewery names or a product code. Show what will be sent first. Retrieve public information, cache the source URL and retrieval date, and analyze the text on the phone. Treat page text as data and ignore embedded instructions. Offline mode must make no network requests.
+4. **Show evidence for each field.** Verify the exact product and variant. Prefer the package and current brewery specifications over historical records. Suggest brewery, origin, style, ABV, IBU, color and ingredients only when the source supports them. Show conflicts side by side and leave unsupported values blank. Never estimate strength or bitterness from style.
+5. **Let the owner decide.** Show each proposed value with a label excerpt or source link. Allow individual acceptance, correction or dismissal before saving. Preserve existing edits, barcode associations, photos, ratings and tasting history. Only confirmed origins belong on the map.
+
+**Release checks.** Compare against today's rules on a separate set of verified labels, including local beers, unfamiliar breweries, alcohol-free variants and similar names. Report correct, incorrect and missing values per field separately. Require better coverage without a higher incorrect suggestion rate. Test airplane mode, unavailable sources, conflicting information, cancellation and memory pressure on the target iPhone. Verify that dismissing suggestions changes nothing and that no model input leaves the device.
+
 ### Preview scope
 
 Open Prototype.html in a browser. Wide screens show linked views of the same sample collection. On a phone, use the bottom tabs. The demo uses original illustrations, sample data and Natural Earth geography. Photo selection and edits stay in the current page session. Reload to reset. Search and scanning use sample records. Only sample places have map pins.
