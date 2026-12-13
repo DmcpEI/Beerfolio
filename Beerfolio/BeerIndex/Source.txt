@@ -1,0 +1,4 @@
+Optional reference for personal use. Built with Tools/build_index.py from Evan Hallmark’s historical BeerAdvocate data.
+https://www.kaggle.com/datasets/ehallmar/beers-breweries-and-beer-reviews
+Only structured beer and brewery facts are used. Formulations, availability, operators and addresses can change.
+The data card lists no redistribution license. The database is excluded from Git. Omit this directory's SQLite file from distributed builds.

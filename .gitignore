@@ -1,0 +1,14 @@
+.DS_Store
+xcuserdata/
+*.xcuserstate
+DerivedData/
+.build/
+build/
+*.xcarchive
+*.ipa
+*.app/
+Beerfolio-backup*.json
+Beerfolio-tastings*.csv
+
+# Local reference data for the personal build
+Beerfolio/BeerIndex/*.sqlite*
