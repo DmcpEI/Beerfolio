@@ -59,6 +59,30 @@ struct Checks {
         check(ranked("Pilsner Urquell", "Another brewery") == nil, "Conflicting brewery")
         check(ranker.match(Beer(name: "Delirium Tremens", abv: 4.2), in: ref) == nil, "Respect known strength")
         check(ranker.match(Beer(name: "Pilsner Urquell"), in: BeerReference(path: nil)) == nil, "No archive")
+        let draft = Beer(name: "Delirium Tremens", favorite: true, codes: ["5412186000098"],
+                         label: Data([1, 2]), tastings: [Tasting(score: 87, notes: "Spicy")])
+        let lines = ["8,2% vol", "IBU: 28", "Brewed in Belgium", "Cor: Dourada", "Ingredients: Barley, hops"]
+        let details = Suggestions.review(draft, lines: lines)
+        check(details.filter { $0.field == .abv }.map(\.value) == ["8.2", "8.5"], "Show competing strengths")
+        check(details.filter { $0.field == .country }.map(\.value) == ["BE"], "Prefer package for same origin")
+        check(details.first { $0.field == .ingredients }?.value == "Barley, hops", "Explicit ingredients")
+        check(details.first { $0.field == .color }?.value == "Dourada", "Portuguese color")
+        var partial = draft
+        details.first { $0.field == .ibu }?.apply(to: &partial)
+        var expected = draft
+        expected.ibu = 28
+        check(partial == expected, "Only requested field changes")
+        partial.abv = 7
+        details.first { $0.field == .abv }?.apply(to: &partial)
+        check(partial.abv == 7, "Never overwrite an edit")
+        details.first { $0.field == .brewery }?.apply(to: &partial)
+        check(partial.usesReference && partial.brewery == "Brouwerij Huyghe", "Credit applied archive detail")
+        let offline = Suggestions.review(draft, lines: ["Alc.", "8,5%", "25 IBU"], archive: BeerReference(path: nil), model: nil)
+        check(offline.map(\.value) == ["8.5", "25.0"], "Split label without model or index")
+        check(Suggestions.review(draft, lines: ["100% malt", "Sold in Spain"], model: nil).isEmpty,
+              "Ignore ingredients percentages and sales markets")
+        check(Suggestions.review(partial, lines: lines).allSatisfy { ![.abv, .ibu, .brewery].contains($0.field) },
+              "Only offer missing values")
         for (name, brand, country) in [("Pilsner Urquell","Pilsner Urquell","CZ"),("Krombacher Pils","Krombacher","DE"),
                                        ("Asahi Super Dry","Asahi","JP"),("Corona Extra","Corona","MX"),
                                        ("Guinness Draught","Guinness","IE"),("Sapporo Premium Beer","Sapporo","JP"),

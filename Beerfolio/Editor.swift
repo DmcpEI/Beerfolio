@@ -16,6 +16,9 @@ struct Editor: View {
     @State private var reading: LabelReading?
     #endif
     @State private var lookup = false
+    @State private var reviewingDetails = false
+    @State private var labelLines = [String]()
+    @State private var labelName = ""
     @State private var placePicker = false
     @State private var breweryPicker = false
     @State private var maker: Beer?
@@ -34,6 +37,12 @@ struct Editor: View {
         self.onSave = onSave
     }
     private var existing: Bool { library.beer(beer.id) != nil }
+    private var draft: Beer {
+        var current = beer
+        current.abv = abv.decimalValue
+        current.ibu = ibu.decimalValue
+        return current
+    }
     private var matches: [Beer] { library.beers.filter { $0.id != beer.id && $0.matches(beer) } }
     private var title: String {
         if !includeTasting { return "Edit beer" }
@@ -68,6 +77,17 @@ struct Editor: View {
                         Link(BeerReference.credits, destination: BeerReference.source).font(.caption)
                         Text("This match includes historical details. Check the brewery, origin and strength against the label.").font(.footnote).foregroundStyle(.secondary)
                     }
+                    Button {
+                        if !abv.clean.isEmpty && abv.decimalValue == nil {
+                            issue = "Check the alcohol percentage before looking for details."
+                        } else if !ibu.clean.isEmpty && ibu.decimalValue == nil {
+                            issue = "Check the bitterness before looking for details."
+                        } else {
+                            reviewingDetails = true
+                        }
+                    } label: {
+                        Label("Suggest missing details", systemImage: "sparkles")
+                    }.disabled(loading || beer.name.clean.isEmpty)
                     if beer.style.isEmpty || beer.country.isEmpty || abv.isEmpty {
                         Button { lookup = true } label: { Label("Find missing details", systemImage: "magnifyingglass") }
                     }
@@ -113,8 +133,21 @@ struct Editor: View {
             .alert("Check your entry", isPresented: Binding(get: { issue != nil }, set: { if !$0 { issue = nil } })) {
                 Button("OK") { issue = nil }
             } message: { Text(issue ?? "") }
+            .sheet(isPresented: $reviewingDetails) {
+                SuggestionReview(draft: draft, labelLines: labelName == beer.name.key ? labelLines : [],
+                                 photo: entry.photo ?? beer.picture) { choices in
+                    var edited = draft
+                    for choice in choices {
+                        choice.apply(to: &edited)
+                    }
+                    if abv.clean.isEmpty, let value = edited.abv { abv = String(value) }
+                    if ibu.clean.isEmpty, let value = edited.ibu { ibu = String(value) }
+                    beer = edited
+                }
+            }
             .sheet(isPresented: $lookup) {
                 CatalogPicker(query: beer.name) { match in
+                    labelLines = []
                     beer.enrich(from: match)
                     if abv.isEmpty, let n = match.abv { abv = String(n) }
                     if ibu.isEmpty, let n = match.ibu { ibu = String(n) }
@@ -138,9 +171,11 @@ struct Editor: View {
             }
             .sheet(item: $reading) { result in
                 ReviewLabel(reading: result) { details in
+                    labelLines = result.lines
                     var fields = details
                     if !beer.style.isEmpty { fields.family = "" }
                     beer.fillDetails(from: fields)
+                    labelName = beer.name.key
                     if abv.isEmpty, let n = details.abv { abv = String(n) }
                     if ibu.isEmpty, let n = details.ibu { ibu = String(n) }
                 }

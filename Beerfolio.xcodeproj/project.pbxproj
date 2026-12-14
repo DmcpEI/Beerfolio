@@ -8,6 +8,8 @@
 
 /* Begin PBXBuildFile section */
 		BEEF00000000000000000001 /* BeerReference.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEEF00000000000000000002; };
+		ACA300000000000000000001 /* SuggestionReview.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACA300000000000000000002; };
+		ACA200000000000000000001 /* Suggestions.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACA200000000000000000002; };
 		ACA100000000000000000001 /* MatchModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACA100000000000000000002; };
 		BEEF00000000000000000003 /* BeerIndex in Resources */ = {isa = PBXBuildFile; fileRef = BEEF00000000000000000004; };
 		0000000000000000000000C8 /* Beerfolio.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000064 /* Beerfolio.swift */; };
@@ -26,6 +28,8 @@
 
 /* Begin PBXFileReference section */
 		BEEF00000000000000000002 /* BeerReference.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeerReference.swift; sourceTree = "<group>"; };
+		ACA300000000000000000002 /* SuggestionReview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SuggestionReview.swift; sourceTree = "<group>"; };
+		ACA200000000000000000002 /* Suggestions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Suggestions.swift; sourceTree = "<group>"; };
 		ACA100000000000000000002 /* MatchModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatchModel.swift; sourceTree = "<group>"; };
 		BEEF00000000000000000004 /* BeerIndex */ = {isa = PBXFileReference; lastKnownFileType = folder; path = BeerIndex; sourceTree = "<group>"; };
 		000000000000000000000006 /* Beerfolio.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Beerfolio.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -69,6 +73,8 @@
 				000000000000000000000065 /* Capture.swift */,
 				000000000000000000000066 /* Catalog.swift */,
 				BEEF00000000000000000002 /* BeerReference.swift */,
+				ACA300000000000000000002 /* SuggestionReview.swift */,
+				ACA200000000000000000002 /* Suggestions.swift */,
 				ACA100000000000000000002 /* MatchModel.swift */,
 				BEEF00000000000000000004 /* BeerIndex */,
 				000000000000000000000067 /* Editor.swift */,
@@ -165,6 +171,8 @@
 				0000000000000000000000C9 /* Capture.swift in Sources */,
 				0000000000000000000000CA /* Catalog.swift in Sources */,
 				BEEF00000000000000000001 /* BeerReference.swift in Sources */,
+				ACA300000000000000000001 /* SuggestionReview.swift in Sources */,
+				ACA200000000000000000001 /* Suggestions.swift in Sources */,
 				ACA100000000000000000001 /* MatchModel.swift in Sources */,
 				0000000000000000000000CB /* Editor.swift in Sources */,
 				0000000000000000000000CC /* Explore.swift in Sources */,

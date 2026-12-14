@@ -4,7 +4,7 @@ cd "$(dirname "$0")/.."
 temp="$(mktemp -d)"
 trap 'rm -rf "$temp"' EXIT
 compiler=(xcrun --sdk macosx swiftc -swift-version 5 -module-cache-path "${SWIFT_MODULECACHE_PATH:-$temp/modules}")
-sources=(Beerfolio/Models.swift Beerfolio/Catalog.swift Beerfolio/Geography.swift Beerfolio/BeerReference.swift Beerfolio/MatchModel.swift)
+sources=(Beerfolio/Models.swift Beerfolio/Catalog.swift Beerfolio/Geography.swift Beerfolio/BeerReference.swift Beerfolio/MatchModel.swift Beerfolio/Suggestions.swift)
 export BEERFOLIO_MODEL="$PWD/Beerfolio/BeerIndex/Matcher.json"
 export BEERFOLIO_INDEX="$PWD/Beerfolio/BeerIndex/reference.sqlite"
 if [[ ! -s "$BEERFOLIO_INDEX" ]]; then
