@@ -33,9 +33,12 @@ struct BeerReference {
         var results = [Beer]()
         while sqlite3_step(statement) == SQLITE_ROW {
             let style = string(5)
+            // The archive stores bare numbers. For low-alcohol beers, an upper
+            // bound such as "<0.05%" can be indistinguishable from an exact ABV.
+            let strength = sqlite3_column_double(statement, 6)
             let beer = Beer(name: string(1), brewery: string(2), style: style, family: Self.family(style),
                             country: string(4), city: string(3),
-                            abv: sqlite3_column_type(statement, 6) == SQLITE_NULL ? nil : sqlite3_column_double(statement, 6),
+                            abv: strength > 0.5 ? strength : nil,
                             referenceID: producersOnly ? nil : Int(sqlite3_column_int64(statement, 0)),
                             referenceBreweryID: producersOnly ? Int(sqlite3_column_int64(statement, 0)) : nil)
             results.append(beer)

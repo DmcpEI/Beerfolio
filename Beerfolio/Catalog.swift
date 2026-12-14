@@ -195,8 +195,11 @@ struct LabelFacts {
             for pattern in patterns {
                 guard let regex = try? NSRegularExpression(pattern: pattern) else { continue }
                 for m in regex.matches(in: lower, range: NSRange(lower.startIndex..., in: lower)) {
-                    if let range = Range(m.range(at: 1), in: lower),
-                       let n = String(lower[range]).decimalValue, (0...limit).contains(n) { found.insert(n) }
+                    guard let range = Range(m.range(at: 1), in: lower),
+                          let n = String(lower[range]).decimalValue, (0...limit).contains(n) else { continue }
+                    let prefix = String(lower[..<range.lowerBound].suffix(32))
+                    if prefix.range(of: #"(?:[<>≤≥]|less than|under|menos de|moins de|up to|até)\s*$"#,
+                                    options: .regularExpression) == nil { found.insert(n) }
                 }
             }
             return found.count == 1 ? found.first : nil

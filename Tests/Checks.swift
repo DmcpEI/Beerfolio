@@ -55,6 +55,11 @@ struct Checks {
         check(ranked("Carls berg", "Carlsberg") == nil, "Conflicting regional producers")
         check(ranked("Pale Lager") == nil && ranked("IPA") == nil, "No style-only match")
         check(ranked("Guinness Draught 0.0")?.abv ?? 0 == 0, "No crossover to alcoholic version")
+        let lowAlcohol = ranked("Birra Moretti Zero")
+        check(lowAlcohol?.country == "IT" && lowAlcohol?.abv == nil, "Archive cannot distinguish low ABV bounds")
+        check(LabelFacts(text: "< 0,05% vol").abv == nil && LabelFacts(text: "Under 0.5% ABV").abv == nil,
+              "Upper bounds are not exact measurements")
+        check(LabelFacts(text: "0,0% vol").abv == 0, "Explicit zero on package")
         check(ranked("Delirium Tremens Reserve") == nil, "Keep variant words")
         check(ranked("Pilsner Urquell", "Another brewery") == nil, "Conflicting brewery")
         check(ranker.match(Beer(name: "Delirium Tremens", abv: 4.2), in: ref) == nil, "Respect known strength")
