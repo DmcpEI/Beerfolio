@@ -43,6 +43,22 @@ struct Checks {
         check(original.country == "PT" && !original.style.isEmpty && original.ibu == nil && original.family == "Lager", "Automatic archive match")
         check(BeerReference(path: nil).completing(unfilled) == unfilled, "Graceful fallback without the optional database")
         let ref = BeerReference.shared
+        guard let ranker = MatchModel.bundled else { fatalError("Missing or invalid ranker") }
+        func ranked(_ name: String, _ maker: String = "") -> Beer? {
+            ranker.match(Beer(name: name, brewery: maker), in: ref)
+        }
+        check(ranked("Pilsner Urquell")?.country == "CZ", "Full product without brewery")
+        check(ranked("BrewDog Punk IPA") == nil, "Competing name and brewery matches")
+        check(ranked("Punk IPA", "BrewDog")?.country == "GB", "Confirmed brewery")
+        check(ranked("Delirium Tremens 33 cl")?.abv == 8.5, "Package size")
+        check(ranked("Hoppel Hammer", "Whitewater")?.country == "GB", "Spacing difference")
+        check(ranked("Carls berg", "Carlsberg") == nil, "Conflicting regional producers")
+        check(ranked("Pale Lager") == nil && ranked("IPA") == nil, "No style-only match")
+        check(ranked("Guinness Draught 0.0")?.abv ?? 0 == 0, "No crossover to alcoholic version")
+        check(ranked("Delirium Tremens Reserve") == nil, "Keep variant words")
+        check(ranked("Pilsner Urquell", "Another brewery") == nil, "Conflicting brewery")
+        check(ranker.match(Beer(name: "Delirium Tremens", abv: 4.2), in: ref) == nil, "Respect known strength")
+        check(ranker.match(Beer(name: "Pilsner Urquell"), in: BeerReference(path: nil)) == nil, "No archive")
         for (name, brand, country) in [("Pilsner Urquell","Pilsner Urquell","CZ"),("Krombacher Pils","Krombacher","DE"),
                                        ("Asahi Super Dry","Asahi","JP"),("Corona Extra","Corona","MX"),
                                        ("Guinness Draught","Guinness","IE"),("Sapporo Premium Beer","Sapporo","JP"),

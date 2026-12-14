@@ -17,7 +17,16 @@ struct Coverage {
                 if item.usesReference { print(code, original.name, original.brewery, "->", item.brewery, item.country, item.style) }
             }
         }
-        for (title, items) in [("catalog",raw),("combined",matched)] {
+        guard let model = MatchModel.bundled else { throw Problem("Missing ranker.") }
+        let reviewed = matched.map { item -> Beer in
+            var result = item
+            if !item.usesReference, let proposal = model.match(item, in: .shared) {
+                result.fillDetails(from: proposal)
+                print("Review", item.name, item.brewery, "->", proposal.name, proposal.brewery)
+            }
+            return result
+        }
+        for (title, items) in [("catalog",raw),("combined",matched),("if all suggestions accepted",reviewed)] {
             let complete = items.filter { !$0.country.isEmpty && !$0.style.isEmpty && $0.abv != nil }
             print(title, items.count, "country", items.filter { !$0.country.isEmpty }.count,
                   "style", items.filter { !$0.style.isEmpty }.count, "ABV", items.filter { $0.abv != nil }.count,
