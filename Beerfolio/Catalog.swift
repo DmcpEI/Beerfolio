@@ -34,6 +34,38 @@ enum Catalog {
     static let license = URL(string: "https://world.openfoodfacts.org/terms-of-use")!
     private static let languages = ["en", "pt", "fr", "de", "nl", "es", "it", "pl"]
     private static let limit = SearchLimit()
+
+    // Search-a-licious indexes category IDs case-sensitively. Older records can
+    // have a translated category under the English namespace.
+    private static let beerCategories = [
+        "en:beers", "en:non-alcoholic-beers", "en:alcohol-free-beers",
+        "en:Cervejas", "en:Cervezas", "en:Bières", "en:Biere", "en:Bieren", "en:Birre", "en:Piwa"
+    ]
+    private static let categoryFilter = beerCategories.map { "categories:\"\($0)\"" }.joined(separator: " OR ")
+
+    private static func categoryKey(_ tag: String) -> String {
+        String(tag.split(separator: ":", maxSplits: 1).last ?? "").key
+    }
+
+    private static let beerKeys = Set(beerCategories.map(categoryKey))
+
+    // Search returns category arrays. The product endpoint also uses
+    // categories_tags, categories_hierarchy and comma-separated categories.
+    private static func categoryTags(_ product: [String: Any]) -> [String] {
+        for field in ["categories_tags", "categories_hierarchy", "categories"] {
+            if let tags = product[field] as? [String], !tags.isEmpty { return tags }
+            if let raw = product[field] as? String, !raw.clean.isEmpty {
+                return raw.components(separatedBy: ",").map(\.clean)
+            }
+        }
+        return []
+    }
+
+    private static func isBeer(_ tags: [String]) -> Bool {
+        let keys = Set(tags.map(categoryKey))
+        return !keys.isDisjoint(with: beerKeys)
+            && keys.isDisjoint(with: ["root beers", "ginger beers", "sodas", "soft drinks"])
+    }
     static func isImageURL(_ url: URL) -> Bool {
         guard url.scheme == "https", let host = url.host?.lowercased() else { return false }
         return host == "images.openfoodfacts.org" || host == "static.openfoodfacts.org"
@@ -63,7 +95,7 @@ enum Catalog {
     static func search(_ term: String) async throws -> [Beer] {
         let term = term.clean
         if let code = Barcode.parse(term) { return [try await lookup(code)] }
-        guard term.count >= 2 else { throw Problem("Enter a beer or brewery name.") }
+        guard term.key.count >= 2 else { throw Problem("Enter a beer or brewery name.") }
         let archive = BeerReference.shared.search(term)
         do {
             let online = try await onlineSearch(term)
@@ -78,12 +110,13 @@ enum Catalog {
     private static func onlineSearch(_ term: String) async throws -> [Beer] {
         var components = URLComponents(string: "https://search.openfoodfacts.org/search")!
         components.queryItems = [
-            URLQueryItem(name: "q", value: term), URLQueryItem(name: "page_size", value: "20"),
+            URLQueryItem(name: "q", value: "\(term.key) (\(categoryFilter))"),
+            URLQueryItem(name: "page_size", value: "20"),
             URLQueryItem(name: "langs", value: languages.joined(separator: ","))
         ]
         guard let url = components.url else { throw Problem("Invalid search text.") }
         let hits = try decode(try await fetch(url, retry: true), reference: .shared)
-        guard !hits.isEmpty else { throw Problem("No match. Try a shorter name or add manually.") }
+        guard !hits.isEmpty else { throw Problem("No confirmed beer matches. Try the brewery name or enter the beer manually.") }
         let query = term.key
         func priority(_ b: Beer) -> Int {
             (b.name.key == query ? 8 : 0) + (b.imageURL != nil ? 2 : 0)
@@ -97,7 +130,7 @@ enum Catalog {
         let url = URL(string: "https://world.openfoodfacts.org/api/v3/product/\(code).json")!
         let products = try decode(try await fetch(url, retry: true), reference: .shared)
         guard let beer = products.first(where: { $0.codes.contains(code) }) else {
-            throw Problem("No product details found for this code.")
+            throw Problem("The catalog couldn’t confirm a beer for this code. Search by name or enter it manually.")
         }
         return beer
     }
@@ -142,6 +175,10 @@ enum Catalog {
         for product in products {
             guard let raw = product["code"] as? String, let code = Barcode.parse(raw),
                   !result.contains(where: { $0.codes.contains(code) }) else { continue }
+            // Validate before matching a name to the archive. An unrelated
+            // product must never inherit beer details from a similar name.
+            let tags = categoryTags(product)
+            guard isBeer(tags) else { continue }
             let names = ["product_name"] + languages.map { "product_name_" + $0 }
             let translated = product.keys.filter { key in
                 key.hasPrefix("product_name_") && key != "product_name_lc" && [2,3].contains(key.dropFirst("product_name_".count).count)
@@ -163,7 +200,6 @@ enum Catalog {
             let nutrients = product["nutriments"] as? Product
             if let rawABV = nutrients?["alcohol_100g"] ?? nutrients?["alcohol_value"],
                let value = String(describing: rawABV).decimalValue, (0...100).contains(value) { b.abv = value }
-            let tags = (product["categories_tags"] ?? product["categories"]) as? [String] ?? []
             let generic = firstText(product, ["generic_name_en","generic_name"]) ?? ""
             let label = LabelFacts(text: name + " " + generic)
             b.abv = b.abv ?? label.abv

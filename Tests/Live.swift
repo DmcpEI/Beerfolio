@@ -11,6 +11,14 @@ import ImageIO
     }
 
     static func verify() async throws {
+        let coral = try await Catalog.search("Coral")
+        let online = coral.filter { $0.sourceCode != nil }
+        let unrelated = Set(["8410712000588", "8410712002018", "8720181327056", "15265975"])
+        guard online.contains(where: { $0.name.key.contains("madeira") }),
+              online.allSatisfy({ unrelated.isDisjoint(with: $0.codes) }) else {
+            throw Problem("Coral search missed Madeira or returned a non-beer.")
+        }
+        print("Coral online matches:", online.map(\.name))
         for (code, term, country, abv) in [("5412186000098","Delirium Tremens","BE",8.5), ("5601164907492","Super Bock","PT",5.2)] {
             let item = try await Catalog.lookup(code)
             let hits = try await Catalog.search(term)

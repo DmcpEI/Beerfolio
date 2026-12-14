@@ -21,24 +21,50 @@ struct Checks {
         check(Barcode.parse("5601164907491") == nil, "Invalid checksum")
         check(Barcode.parse("75041670") == "75041670", "EAN8")
         check(Barcode.parse("036000291452") == "0036000291452", "UPC")
-        let fixture = Data(#"{"hits":[{"product_name":"Punk IPA","code":"5014379017663","brands":["xx:brewdog"],"countries":["en:portugal"],"nutriments":{"alcohol_100g":5.4},"image_front_url":"https://images.openfoodfacts.org/images/products/a.jpg"},{"product_name":"x","code":"0"}]}"#.utf8)
+        let fixture = Data(#"{"hits":[{"product_name":"Punk IPA","code":"5014379017663","categories":["en:beers"],"brands":["xx:brewdog"],"countries":["en:portugal"],"nutriments":{"alcohol_100g":5.4},"image_front_url":"https://images.openfoodfacts.org/images/products/a.jpg"},{"product_name":"x","code":"0"}]}"#.utf8)
         let matches = try Catalog.decode(fixture)
         check(matches.count == 1, "Discard malformed records")
         var beer = matches[0]
         check(beer.country.isEmpty, "A market cannot imply origin")
         check(beer.brewery == "Brewdog" && beer.style == "IPA" && beer.abv == 5.4, "Catalog details")
-        let bottle = try Catalog.decode(Data(#"{"product":{"code":"5412186000098","product_name":"","product_name_de":"Delirium Tremens (8,5%)","product_name_fr":"Delirium tremens","brands":"Delirium tremens, Huyghe","ingredients_text_en":"water, barley malt, hops, yeast","image_front_url":"https://images.openfoodfacts.org/images/products/541/218/600/0098/front_de.34.400.jpg"}}"#.utf8))
+        let mixed = Data(#"""
+        {"hits":[
+          {"code":"8410712000588","product_name":"coral","brands":["xx:turrón"]},
+          {"code":"8410712002018","product_name":"coral","categories":["en:wafers"]},
+          {"code":"8720181327056","product_name":"Coral","brands":["xx:waschmittel"]},
+          {"code":"15265975","product_name":"Coral"},
+          {"code":"5602120131579","product_name":"Coral Cerveja Madeira 1872","categories":["en:beverages","en:beers"]},
+          {"code":"5602120520458","product_name":"Coral Puro Malte","categories":["en:beers"]},
+          {"code":"5601164204133","product_name":"Super Bock 0.0%","categories":["en:non-alcoholic-beers"]},
+          {"code":"5412186000098","product_name":"Delirium Tremens","brands":"Huyghe","categories":["en:chocolates"]},
+          {"code":"4008287054026","product_name":"Beer battered fish","categories":["en:beer-battered-fish"]},
+          {"code":"0040379023163","product_name":"Root beer","categories":["en:beers","en:root-beers"]},
+          {"code":"5060013160585","product_name":"Red","categories":["en:alcoholic-beverages"],"nutriments":{"alcohol_100g":5}}
+        ]}
+        """#.utf8)
+        let filtered = try Catalog.decode(mixed, reference: .shared)
+        check(filtered.compactMap(\.sourceCode) == ["5602120131579", "5602120520458", "5601164204133"],
+              "Use positive category evidence before archive enrichment, including alcohol-free beer")
+        let unrelated = try Catalog.decode(Data(#"{"product":{"code":"8720181327056","product_name":"Coral","categories_tags":["en:laundry-detergents"]}}"#.utf8), reference: .shared)
+        check(unrelated.isEmpty, "Reject a non-beer barcode")
+        let localized = try Catalog.decode(Data(#"{"product":{"code":"75041670","product_name":"Example","categories":"Bebidas, Cervejas"}}"#.utf8))
+        check(localized.count == 1, "Localized category string")
+        let hierarchy = try Catalog.decode(Data(#"{"product":{"code":"75041670","product_name":"Example","categories_tags":[],"categories_hierarchy":["en:beverages","en:beers"]}}"#.utf8))
+        check(hierarchy.count == 1, "Use the category hierarchy when tags are missing")
+        check(BeerReference.shared.search("Coral").contains { $0.country == "PT" && $0.brewery.key.contains("madeira") },
+              "Madeira remains available offline")
+        let bottle = try Catalog.decode(Data(#"{"product":{"code":"5412186000098","categories_tags":["en:beers"],"product_name":"","product_name_de":"Delirium Tremens (8,5%)","product_name_fr":"Delirium tremens","brands":"Delirium tremens, Huyghe","ingredients_text_en":"water, barley malt, hops, yeast","image_front_url":"https://images.openfoodfacts.org/images/products/541/218/600/0098/front_de.34.400.jpg"}}"#.utf8))
         check(bottle.count == 1 && bottle.first?.name.key == "delirium tremens", "Missing default name on the 33 cl bottle")
         let dt = BeerReference.shared.completing(bottle[0])
         check(dt.brewery == "Brouwerij Huyghe" && dt.city == "Melle" && dt.country == "BE", "Delirium brewery")
         check(dt.abv == 8.5 && dt.ibu == nil && dt.family == "Ale" && dt.imageURL != nil, "No invented bitterness, online label retained")
-        let translations = try Catalog.decode(Data(#"{"hits":[{"code":"75041670","product_name":" ","product_name_en":"","product_name_fr":"Bière test","manufacturing_places":["Melle","Belgique"],"categories":["en:blonde-ales"]},{"code":"036000291452","product_name_de":"Pils","manufacturing_places":"Portugal,Spain"},{"code":"56043600","product_name":"Super Bock Stout","brands":["xx:Super Bock"]},{"code":"5412186000715","product_name":"Delirium Nocturnum"},{"code":"5601164113701","product_name_lc":"pt","brands":"Test brewery"}]}"#.utf8))
+        let translations = try Catalog.decode(Data(#"{"hits":[{"code":"75041670","product_name":" ","product_name_en":"","product_name_fr":"Bière test","manufacturing_places":["Melle","Belgique"],"categories":["en:beers","en:blonde-ales"]},{"code":"036000291452","categories":["en:beers"],"product_name_de":"Pils","manufacturing_places":"Portugal,Spain"},{"code":"56043600","categories":["en:beers"],"product_name":"Super Bock Stout","brands":["xx:Super Bock"]},{"code":"5412186000715","categories":["en:beers"],"product_name":"Delirium Nocturnum"},{"code":"5601164113701","categories":["en:beers"],"product_name_lc":"pt","brands":"Test brewery"}]}"#.utf8))
         check(translations.count == 5 && translations[0].name == "Bière test", "Nonempty localized name on an unrelated product")
         check(translations[0].country == "BE" && translations[0].style == "Blonde ale", "Multilingual manufacturing place and style")
         check(translations[1].country.isEmpty && translations[1].family == "Lager", "Ambiguous manufacturing places stay unset")
         check(translations[2].style == "Stout" && translations[2].abv == nil && translations[3].ibu == nil, "No cross-variant details")
         check(translations[4].name == "Test brewery", "Language marker is never a name")
-        let unfilled = try Catalog.decode(Data(#"{"product":{"code":"5601164907492","product_name":"Super Bock","brands":"Super Bock","nutriments":{"alcohol_100g":5.2}}}"#.utf8))[0]
+        let unfilled = try Catalog.decode(Data(#"{"product":{"code":"5601164907492","categories_tags":["en:Bebidas","en:Bebidas alcohólicas","en:Cervezas"],"product_name":"Super Bock","brands":"Super Bock","nutriments":{"alcohol_100g":5.2}}}"#.utf8))[0]
         let original = BeerReference.shared.completing(unfilled)
         check(original.country == "PT" && !original.style.isEmpty && original.ibu == nil && original.family == "Lager", "Automatic archive match")
         check(BeerReference(path: nil).completing(unfilled) == unfilled, "Graceful fallback without the optional database")
