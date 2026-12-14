@@ -2,6 +2,33 @@
 
 A private iPhone library for beer ratings, label photos, tasting notes and maps. Requires iOS 17 or later. Uses SwiftUI, SwiftData, MapKit, VisionKit and Swift Charts. No third-party packages or API keys.
 
+<p align="center">
+  <img src="Design/Screenshots/library.png" width="31%" alt="Beerfolio library with illustrated beer labels, styles, countries and ratings">
+  <img src="Design/Screenshots/profile.png" width="31%" alt="Maré Alta profile with its cover, rating, origin and tasting history">
+  <img src="Design/Screenshots/statistics.png" width="31%" alt="Statistics for ten beers, eleven tastings and seven countries">
+</p>
+
+The iPhone simulator screenshots use fictional tastings and original illustrations from the [design prototype](Design/Prototype.html).
+
+## Try it
+
+- **Start from Notes.** Open the Library menu, choose **Paste from Notes** and paste a line such as `Maré Alta - 8,7`. Check the name and score before importing.
+- **Rate a beer again.** Open its profile and select **Add tasting**. A new photo becomes the cover. Earlier ratings and photos stay in the tasting history.
+- **Explore your map.** Choose **Map → Origin** and tap a country to see its beers. Switch to **Tasted** to see the places where you drank them.
+
+### Suggest missing details
+
+<img src="Design/Screenshots/review.png" align="right" width="24%" alt="On-device review with separate choices and a label excerpt for each field">
+
+1. Choose **Add beer → Enter manually** and enter a full name, such as `Delirium Tremens`. For an archive match, first [build the private reference](#rebuild-the-private-reference). A photo of the label can also supply evidence on its own.
+2. Tap **Suggest missing details**. Beerfolio checks the current entry, label text and available photo on the device. A small neural network ranks possible matches from the optional historical archive. This action works offline.
+3. Check each source against your package. Select only the values you want. If two sources disagree, choose at most one value for that field.
+4. Tap **Apply**, edit the draft if needed and **Save**. **Cancel** leaves the draft unchanged.
+
+The matcher cannot invent facts or resolve every unknown barcode. A beer may have changed since the historical record was created. See the [test results and limitations](Design/Matching.md).
+
+<br clear="right">
+
 ## Run on your iPhone
 
 1. Install [Xcode](https://apps.apple.com/app/xcode/id497799835) with iOS support and open `Beerfolio.xcodeproj`.
@@ -45,6 +72,8 @@ On a fresh clone, run `python3 Tools/build_index.py` from the repository root be
 ## Checks
 
 From the repository root on a Mac with Swift installed, run `Tests/run.sh` for offline checks. Run `Tests/run.sh --live` for additional public product lookups. The offline checks use a temporary file store and verify the binary payload used in the phone's SwiftData records.
+
+Run `Tests/run.sh --benchmark` for the offline comparison of name-only entries, spelling errors and invented variants on 200 archive beers.
 
 Use `Tests/coverage.sh` to compare field presence for six pages of the Open Food Facts beer category. To repeat a test offline on saved search responses or individual product responses, pass the response file paths to that script. It excludes the original four example barcodes, counts only unique decoded records and reports brewery suggestions separately. These are coverage measures. Accuracy needs independent label checks.
 
