@@ -74,6 +74,12 @@ struct Checks {
             ranker.match(Beer(name: name, brewery: maker), in: ref)
         }
         check(ranked("Pilsner Urquell")?.country == "CZ", "Full product without brewery")
+        check(ranked("Blunderbuss Barleywine")?.brewery == "Cambridge Brewing Company",
+              "A popular suffix keeps a unique full product")
+        check(ranked("Goat Milk Stout") == nil, "Competing brewery beyond the first page of suffix matches")
+        check(ranked("Summer Ale") == nil, "Crowded full name remains ambiguous")
+        check(ranked("Blunderbuss Barleywine", "Another brewery") == nil, "Popular suffix respects brewery conflicts")
+        check(ranked("Blunderbuss Barleywine 0.0") == nil, "Popular suffix preserves variants")
         check(ranked("BrewDog Punk IPA") == nil, "Competing name and brewery matches")
         check(ranked("Punk IPA", "BrewDog")?.country == "GB", "Confirmed brewery")
         check(ranked("Delirium Tremens 33 cl")?.abv == 8.5, "Package size")

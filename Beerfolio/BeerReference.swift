@@ -46,12 +46,19 @@ struct BeerReference {
         return results
     }
 
+    static let exactSearchLimit = 12
+
+    // SQLite LIMIT -1 reads every exact hit when checking for competing products.
+    func exactMatches(_ term: String, limit: Int = -1) -> [Beer] {
+        rows("b.search = ?1", term.key, limit: limit)
+    }
+
     func search(_ term: String) -> [Beer] {
         let key = term.key
         guard key.count >= 2 else { return [] }
         // The key contains only letters, digits and spaces. GLOB uses the indexed prefix.
-        var hits = rows("b.search = ?1", key, limit: 12)
-        if hits.count < 12 {
+        var hits = exactMatches(key, limit: Self.exactSearchLimit)
+        if hits.count < Self.exactSearchLimit {
             hits += rows("b.search GLOB ?1", key + "*", limit: 12)
             hits += rows("p.search GLOB ?1", key + "*", limit: 6)
         }
@@ -101,11 +108,11 @@ struct BeerReference {
                                     "light","ipa","stout","porter","pilsner","pils","tripel","double","golden","dry",
                                     "original","premium","strong","red","brown","white","dark","india","wheat","black"]
         guard key.count >= 3, !Set(key.components(separatedBy: " ")).isSubset(of: generic) else { return nil }
-        var candidates = rows("b.search = ?1", key, limit: 32)
+        var candidates = exactMatches(key, limit: 32)
         // Check both forms, even if a different brewery has the longer name.
         if let brand = brands.first, brand.count >= 4, key != brand {
             let alternate = key.hasPrefix(brand + " ") ? String(key.dropFirst(brand.count + 1)) : brand + " " + key
-            let alternatives = rows("b.search = ?1", alternate, limit: 32)
+            let alternatives = exactMatches(alternate, limit: 32)
             if alternatives.count < 32 {
                 candidates += alternatives.filter { Self.producerMatch(brand, $0.brewery) }
             }

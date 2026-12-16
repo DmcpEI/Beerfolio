@@ -105,13 +105,24 @@ struct MatchModel: Decodable {
         var seen = Set<Int>()
         var eligible = [Candidate]()
         var visited = Set<String>()
+        let compactQuery = words.joined()
+        var uniqueFullID: Int?
+        var requiresExactMatch = false
         for term in terms where visited.insert(term.key).inserted {
-            let results = archive.search(term)
-            // Truncated exact-name sets cannot establish a unique product.
-            let exact = results.filter { $0.name.key == term.key }
-            if exact.count >= 12 { return [] }
-            if item.referenceID == nil, item.country.isEmpty,
-               term.key.filter({ $0 != " " }) == query.filter({ $0 != " " }),
+            let key = term.key
+            let isFullQuery = key.filter { $0 != " " } == compactQuery
+            var results = archive.search(term)
+            let exact = results.filter { $0.name.key == key }
+            if key == original, exact.count == 1 { uniqueFullID = exact[0].referenceID }
+            if exact.count >= BeerReference.exactSearchLimit {
+                // A crowded suffix like "pale ale" can hide a competing brewery.
+                // Check the entire exact set, and only retain a unique full name.
+                guard !isFullQuery, key != original, uniqueFullID != nil else { return [] }
+                requiresExactMatch = true
+                results = archive.exactMatches(key)
+                guard results.count >= exact.count else { return [] }
+            }
+            if item.referenceID == nil, item.country.isEmpty, isFullQuery,
                Set(exact.map(\.country)).count > 1 { return [] }
             for beer in results {
                 guard let id = beer.referenceID, seen.insert(id).inserted,
@@ -133,6 +144,9 @@ struct MatchModel: Decodable {
                 let inputs = features(original == name ? original : query, name, confirmed ?? "", maker)
                 eligible.append(Candidate(beer: beer, features: inputs))
             }
+        }
+        if requiresExactMatch {
+            guard eligible.count == 1, eligible[0].beer.referenceID == uniqueFullID else { return [] }
         }
         return eligible
     }
