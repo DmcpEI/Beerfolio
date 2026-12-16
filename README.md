@@ -73,7 +73,7 @@ On a fresh clone, run `python3 Tools/build_index.py` from the repository root be
 
 From the repository root on a Mac with Swift installed, run `Tests/run.sh` for offline checks. Run `Tests/run.sh --live` for additional public product lookups. The offline checks use a temporary file store and verify the binary payload used in the phone's SwiftData records.
 
-Run `Tests/run.sh --benchmark` for the offline comparison of name-only entries, spelling errors and invented variants on 200 archive beers.
+Run `Tests/run.sh --benchmark` to compare the neural network, trigram similarity and a single-candidate rule on the same 400 archive beers. The [offline results](Design/Matching.md#offline-matching-test) show how search and scoring each affected matches.
 
 Use `Tests/coverage.sh` to compare field presence for six pages of the Open Food Facts beer category. To repeat a test offline on saved search responses or individual product responses, pass the response file paths to that script. It excludes the original four example barcodes, counts only unique decoded records and reports brewery suggestions separately. These are coverage measures. Accuracy needs independent label checks.
 
