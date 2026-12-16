@@ -37,12 +37,17 @@ struct MatchModel: Decodable {
                 ratio(min(q.count, c.count), max(q.count, c.count)), 1]
     }
 
-    func score(_ query: String, _ candidate: String, _ brewer: String, _ brand: String) -> Double {
+    struct Candidate {
+        let beer: Beer
+        fileprivate let features: [Double]
+        var trigramDice: Double { features[2] }
+    }
+
+    private func score(_ candidate: Candidate) -> Double {
         func dot(_ x: [Double], _ w: [Int8]) -> Double {
             zip(x, w).reduce(0) { $0 + $1.0 * Double($1.1) }
         }
-        let x = features(query, candidate, brewer, brand)
-        let h = hidden.weights.map { tanh(dot(x, $0) * hidden.scale) }
+        let h = hidden.weights.map { tanh(dot(candidate.features, $0) * hidden.scale) }
         return 1 / (1 + exp(-dot(h + [1], output.weights) * output.scale))
     }
 
@@ -63,7 +68,22 @@ struct MatchModel: Decodable {
     }
 
     func match(_ item: Beer, in archive: BeerReference) -> Beer? {
-        guard archive.available else { return nil }
+        bestMatch(candidates(for: item, in: archive))
+    }
+
+    func bestMatch(_ candidates: [Candidate]) -> Beer? {
+        Self.select(candidates, minimum: 0.90, scoring: score)
+    }
+
+    static func select(_ candidates: [Candidate], minimum: Double, scoring: (Candidate) -> Double) -> Beer? {
+        let ranked = candidates.map { ($0.beer, scoring($0)) }.sorted { $0.1 > $1.1 }
+        guard let best = ranked.first, best.1 >= minimum,
+              ranked.count == 1 || best.1 - ranked[1].1 >= 0.15 else { return nil }
+        return best.0
+    }
+
+    func candidates(for item: Beer, in archive: BeerReference) -> [Candidate] {
+        guard archive.available else { return [] }
         let original = BeerReference.productKey(item.name)
         var words = original.components(separatedBy: " ")
         if words.count >= 3, ["beer","bier","biere","cerveja","cerveza"].contains(words[0]) { words.removeFirst() }
@@ -71,7 +91,7 @@ struct MatchModel: Decodable {
         let generic = Set("beer bier biere cerveja cerveza pale ale lager blonde blond light ipa stout porter pilsner pils tripel double golden dry original premium strong red brown white dark india wheat black hazy imperial alcohol free zero".split(separator: " "))
         guard (4...120).contains(query.count), query.split(separator: " ").contains(where: {
             !generic.contains($0) && $0.contains(where: \.isLetter)
-        }) else { return nil }
+        }) else { return [] }
 
         var terms = [query]
         if query != original { terms.append(original) }
@@ -83,16 +103,16 @@ struct MatchModel: Decodable {
         if item.brewery.clean.count >= 4 { terms.append(item.brewery) }
         if query.count >= 8 { terms.append(String(query.prefix(6))) }
         var seen = Set<Int>()
-        var ranked = [(Beer, Double)]()
+        var eligible = [Candidate]()
         var visited = Set<String>()
         for term in terms where visited.insert(term.key).inserted {
             let results = archive.search(term)
             // Truncated exact-name sets cannot establish a unique product.
             let exact = results.filter { $0.name.key == term.key }
-            if exact.count >= 12 { return nil }
+            if exact.count >= 12 { return [] }
             if item.referenceID == nil, item.country.isEmpty,
                term.key.filter({ $0 != " " }) == query.filter({ $0 != " " }),
-               Set(exact.map(\.country)).count > 1 { return nil }
+               Set(exact.map(\.country)).count > 1 { return [] }
             for beer in results {
                 guard let id = beer.referenceID, seen.insert(id).inserted,
                       item.referenceID == nil || item.referenceID == id,
@@ -110,13 +130,10 @@ struct MatchModel: Decodable {
                 guard (words.count > 1 || confirmed != nil || item.referenceID == id),
                       sameVariant(query, name, maker, confirmed: confirmed != nil)
                         || (original != query && original == name) else { continue }
-                let value = score(original == name ? original : query, name, confirmed ?? "", maker)
-                ranked.append((beer, value))
+                let inputs = features(original == name ? original : query, name, confirmed ?? "", maker)
+                eligible.append(Candidate(beer: beer, features: inputs))
             }
         }
-        ranked.sort { $0.1 > $1.1 }
-        guard let best = ranked.first, best.1 >= 0.90,
-              ranked.count == 1 || best.1 - ranked[1].1 >= 0.15 else { return nil }
-        return best.0
+        return eligible
     }
 }
