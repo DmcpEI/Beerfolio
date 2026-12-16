@@ -3,22 +3,31 @@
 A private iPhone library for beer ratings, label photos, tasting notes and maps. Requires iOS 17 or later. Uses SwiftUI, SwiftData, MapKit, VisionKit and Swift Charts. No third-party packages or API keys.
 
 <p align="center">
-  <img src="Design/Screenshots/library.png" width="31%" alt="Beerfolio library with illustrated beer labels, styles, countries and ratings">
-  <img src="Design/Screenshots/profile.png" width="31%" alt="Maré Alta profile with its cover, rating, origin and tasting history">
-  <img src="Design/Screenshots/statistics.png" width="31%" alt="Statistics for ten beers, eleven tastings and seven countries">
+  <img src="Design/Screenshots/library.webp" width="31%" alt="Beerfolio library showing Coral Puro Malte, Delirium Tremens, Super Bock and their sample ratings">
+  <img src="Design/Screenshots/profile.webp" width="31%" alt="Coral Puro Malte profile with its bottle photo, brewery, style, alcohol content and tasting history">
+  <img src="Design/Screenshots/statistics.webp" width="31%" alt="Statistics for ten beers across seven countries, with a chart of the latest ratings">
 </p>
 
-The iPhone simulator screenshots use fictional tastings and original illustrations from the [design prototype](Design/Prototype.html).
+<details>
+<summary>Dark mode · Photo grid, beer map and on-device suggestions</summary>
+
+<p align="center">
+  <img src="Design/Screenshots/grid-dark.webp" width="31%" alt="Library grid with photos of bottles and cans in dark mode">
+  <img src="Design/Screenshots/map-dark.webp" width="31%" alt="Beer map showing European origins and average ratings by country">
+  <img src="Design/Screenshots/review-dark.webp" width="31%" alt="Reviewing the suggested brewery, origin, style and alcohol content for Delirium Tremens">
+</p>
+
+</details>
+
+Captured in the iPhone 17 simulator with real beers and sample tastings. Product photos by [Open Food Facts contributors](Design/Screenshots/Credits.md) under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
 
 ## Try it
 
-- **Start from Notes.** Open the Library menu, choose **Paste from Notes** and paste a line such as `Maré Alta - 8,7`. Check the name and score before importing.
+- **Start from Notes.** Open the Library menu, choose **Paste from Notes** and paste a line such as `Coral Puro Malte - 8,7`. Check the name and score before importing.
 - **Rate a beer again.** Open its profile and select **Add tasting**. A new photo becomes the cover. Earlier ratings and photos stay in the tasting history.
 - **Explore your map.** Choose **Map → Origin** and tap a country to see its beers. Switch to **Tasted** to see the places where you drank them.
 
 ### Suggest missing details
-
-<img src="Design/Screenshots/review.png" align="right" width="24%" alt="On-device review with separate choices and a label excerpt for each field">
 
 1. Choose **Add beer → Enter manually** and enter a full name, such as `Delirium Tremens`. For an archive match, first [build the private reference](#rebuild-the-private-reference). A photo of the label can also supply evidence on its own.
 2. Tap **Suggest missing details**. Beerfolio checks the current entry, label text and available photo on the device. A small neural network ranks possible matches from the optional historical archive. This action works offline.
@@ -26,8 +35,6 @@ The iPhone simulator screenshots use fictional tastings and original illustratio
 4. Tap **Apply**, edit the draft if needed and **Save**. **Cancel** leaves the draft unchanged.
 
 The matcher cannot invent facts or resolve every unknown barcode. A beer may have changed since the historical record was created. See the [test results and limitations](Design/Matching.md).
-
-<br clear="right">
 
 ## Run on your iPhone
 
